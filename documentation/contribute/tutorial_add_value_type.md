@@ -19,7 +19,7 @@ or ``C_typename * val_typename`` if it's a higher level data type
 
 - constructors by Value Type
 ``Value (C_typename value_typename);``
-Tough you can make the constructor more specific, like with *Value (int value_variable, bool is_reference);*
+Tough you can make the constructor more specific, like with Variable Value : *Value (int value_variable, bool is_reference);*
 
 ## definitions/values.cpp
 - constructors by Value Type
