@@ -10,12 +10,12 @@ private:
         Index code_size;
         
         //common procedure for constructor
-        void set_from_codelines(CodeLines func_code);
+        void set_from_codelines(CodeLines func_code, const Array<String> & functions_names);
 public:
         //construct from array of string
-        Function (const CodeLines & func_code);
+        Function (const CodeLines & func_code, const Array<String> & functions_names);
         //construct directly from the filepath
-        Function (String filepath);
+        Function (String filepath, const Array<String> & functions_names);
         //destructor
         ~Function ();
 

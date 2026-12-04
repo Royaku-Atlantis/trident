@@ -53,10 +53,10 @@ Function * Executer::get_function(Index func_idx) const
 	return functions[func_idx];
 }
 
-void Executer::add_function(const String & func_name, const String & new_func_file_path)
+void Executer::add_function(const String & func_name, const String & new_func_file_path, const Array<String> & functions_names)
 {
 	//Function newfunc (new_func_file_path);
-	Function * new_function = new Function(new_func_file_path);
+	Function * new_function = new Function(new_func_file_path, functions_names);
 	
 	funcnames.push_back(func_name);
 	functions.push_back(new_function);
@@ -87,7 +87,7 @@ void Executer::run(int argc, char ** args)
 		Index & PC = callstack_PC.back();
 		bool Call_Function = false;
 
-		if (PC==0) current_func->debug_display_command();
+		//if (PC==0) current_func->debug_display_command();
 		
 		//start execution of function
 		while (PC < current_func_size and !Call_Function)
@@ -309,26 +309,34 @@ String get_function_name(String path, int file_name_size)
 #undef FILE_EXT_LEN
 #undef FILE_EXT
 
-void executer_init_functions(Executer & exe, String folder_name){
-	exe.add_function("main", folder_name+"/main.atl");
+void executer_init_functions(Executer & exe, String folder_name)
+{
+	Array<String> functions_filepaths;
+	Array<String> functions_names;
 
-        //add all functions
-        //*
-        for (const auto & entry : std::filesystem::directory_iterator(folder_name+"/functions")) 
+	//aquire all functions name
+	for (const auto & entry : std::filesystem::directory_iterator(folder_name+"/functions")) 
         {
-                String function_file_path = entry.path().string();
+		String function_file_path = entry.path().string();
 
-                int filesize = filepath_atl_function_name_get_size(function_file_path);
+		//check if its a valid file
+		int filesize = filepath_atl_function_name_get_size(function_file_path);
+		if (filesize == -1) continue; 
 
-                if (filesize==-1)
-                {
-                        //cout << " -> not a func file";
-                }
-                else
-                {
-                        String funcfile_name = get_function_name(function_file_path, filesize);
-                        //add this function
-                        exe.add_function(funcfile_name, function_file_path);
-                }
-        }//
+		//add the file path string to the list
+		functions_filepaths.push_back(function_file_path);
+
+		//add the actual function name to the list
+		String funcfile_name = get_function_name(function_file_path, filesize);
+		functions_names.push_back(funcfile_name);
+	}
+
+	//create main function
+	exe.add_function("main", folder_name+"/main.atl", functions_names);
+
+        //create all functions
+	for (int i=0; i<functions_filepaths.size(); i++)
+	{
+                exe.add_function(functions_names[i], functions_filepaths[i], functions_names);
+        }
 }

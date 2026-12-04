@@ -30,6 +30,7 @@ String commandtype_string(CommandType CmdType)
 		case CMD_UNREF: return "UNREF";
 		case CMD_JUMP: return "JUMP"; 
 		case CMD_JUMPIF: return "JUMPIF";
+		case CMD_JUMPUNLESS: return "CMD_JUMPUNLESS";
 		case CMD_CALL: return "CALL"; 
 		case CMD_EXIT: return "EXIT"; 
 		case CMD_RETURN: return "RETURN";

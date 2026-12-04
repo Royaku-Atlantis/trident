@@ -1,5 +1,1 @@
-say "a"
-say "b"
-exit
-say "c"
-say "d"
+_print mytext index

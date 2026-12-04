@@ -725,7 +725,7 @@ Value variable_to_reference(Value val)
                 case VALUE_VARIABLE:
                         return Value(val.val_variable, true);
                 case VALUE_NUMB: //get variable index numb
-                        return Value(val.val_numb, false);
+                        return Value((int)val.val_numb, false);
 
                 case VALUE_VAREFERENCE: //don't change anything
                 default:

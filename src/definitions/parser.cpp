@@ -70,9 +70,12 @@ Index get_word(const String & input_string, Index starthere, String & word)
 }
 
 // string -> CommandType
-CommandType cmdtext_get_cmdtype(String cmd_firsttoken)
+CommandType cmdtext_get_cmdtype(String & cmd_firsttoken, const Array<String> & functions_names)
 {
-	#define GETCMD(text, cmdtype) if (cmd_firsttoken==text) return cmdtype;
+	String cmd_name = cmd_firsttoken;
+	cmd_firsttoken = ""; //empty function resut
+
+	#define GETCMD(text, cmdtype) if (cmd_name==text) return cmdtype;
 
 	GETCMD("print", CMD_PRINT);
 	GETCMD("say", 	CMD_SAY);
@@ -85,10 +88,25 @@ CommandType cmdtext_get_cmdtype(String cmd_firsttoken)
 
 	GETCMD("jump",	CMD_JUMP);
 	GETCMD("jumpif",CMD_JUMPIF);
+	GETCMD("jumpunless",CMD_JUMPUNLESS);
 	
 	GETCMD("call",	CMD_CALL);
 	GETCMD("return",CMD_RETURN);
 	GETCMD("exit",	CMD_EXIT);
+
+	//check functions name
+	for (String funcname : functions_names)
+	{
+		//if the command token is the name of a function, then it's the call command
+		//and the cmd_firsttoken is actually the name of the function
+		say("compare cmd:'" << cmd_name << "' and '"<< funcname <<"'");
+		if (cmd_name == funcname)
+		{
+			say("Create Call of function '" << funcname << "'");
+			cmd_firsttoken = cmd_name; //get command data
+			return CMD_CALL;
+		}
+	}
 
 	//if no other cmd is recognised
 	return CMD_EMPTY;
@@ -97,7 +115,7 @@ CommandType cmdtext_get_cmdtype(String cmd_firsttoken)
 }
 
 //string -> Value 
-Value string_to_value(const String & input_string)
+Value string_to_value(const String & input_string, Array<String> & variable_names)
 {
 	//case strings
 	if (input_string[0] == '"')
@@ -180,10 +198,21 @@ Value string_to_value(const String & input_string)
 	TEST_STR("retval", OPgk_RETURNED);
 	TEST_STR("varcount", OPgk_VARCOUNT);
 	
+	//check for custom found variable name
+	for (int i=0; i < variable_names.size(); i++)
+	{
+		if (input_string == variable_names[i])
+		{
+			return Value((int)i, false); // variable index i
+		}
+	}
+	//a newfound variable name
+	variable_names.push_back(input_string);
+
+	return Value((int)(variable_names.size()-1), false);
+
 	#undef TEST_STR
 	#undef TXT_FORMAT
-	//return undefined
-	return Value();
 }
 
 //string -> Value 
@@ -204,15 +233,22 @@ Value cmd_input_to_value(const String & input)
 }
 
 // String code_line -> command object
-Command create_command(const String & code_line, Index PC, Map<String, Index> balises)
+Command create_command(const String & code_line, Index PC, Map<String, Index> balises, Array<String> & variable_names, const Array<String> & functions_names)
 {
 	//get the command type
 	String commandname;
 	Index next_word = get_word(code_line, 0, commandname);
-	CommandType command_type = cmdtext_get_cmdtype(commandname);
+	CommandType command_type = cmdtext_get_cmdtype(commandname, functions_names);
 
 	//define the command
 	Command newcmd = Command(command_type);
+
+	//when it's a function call, by directly writing the func name
+	// 'funcname <args>' => 'call "funcname" <args>'
+	if (commandname!="")
+	{
+		newcmd.append_expression(commandname);
+	}
 
 	//define the command arguments
 	String str_value;
@@ -236,10 +272,10 @@ Command create_command(const String & code_line, Index PC, Map<String, Index> ba
 		}
 	}
 
-	//loop through the "words" of the code line 
+	//loop through the "words" of the code line
 	while (str_value != "")
 	{
-		Value newval = string_to_value(str_value);
+		Value newval = string_to_value(str_value, variable_names);
 		newcmd.append_expression(newval);
 		next_word = get_word(code_line, next_word, str_value);
 	}

@@ -1,0 +1,9 @@
+print endl YELLOW printindex
+set printindex 1 
+
+jumpunless printindex varcount < 3
+	print printindex 0 + ref
+	set printindex printindex 1 +
+	jump -3
+
+say "End Of Print"

@@ -25,7 +25,7 @@ public:
 	void reset();
 	//append functions and funcnames
 	//will be switch to private, after the creation of constructor(folderpath)
-	void add_function(const String & func_name, const String & new_func_file_path);
+	void add_function(const String & func_name, const String & new_func_file_path, const Array<String> & functions_names);
 
     	/*// interactions with scope*/
 	//arg 0 is string = function call

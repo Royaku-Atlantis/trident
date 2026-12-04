@@ -2,7 +2,7 @@
 #include "../commands.hpp"
 
  //common procedure for constructor
-void Function::set_from_codelines(CodeLines func_code)
+void Function::set_from_codelines(CodeLines func_code, const Array<String> & functions_names)
 {
         Map<String, Index> balises;
 
@@ -41,26 +41,27 @@ void Function::set_from_codelines(CodeLines func_code)
         }
 
         //set fonction
+	Array<String> variable_names;
         repeat (func_code.size())
         {
                 String & code_line = func_code[iterator];   
-                code.push_back(create_command(code_line, iterator, balises));
+                code.push_back(create_command(code_line, iterator, balises, variable_names, functions_names));
         }
         code_size = func_code.size();
 }
 
 //construct from array of string, aka CodeLines
-Function::Function(const CodeLines & func_code)
+Function::Function(const CodeLines & func_code, const Array<String> & functions_names)
 {
-        set_from_codelines(func_code);
+        set_from_codelines(func_code, functions_names);
 }
 
 //construct directly from the filepath
-Function::Function(String file_path)
+Function::Function(String file_path, const Array<String> & functions_names)
 {
         CodeLines code_lines;
         get_file(file_path, code_lines);
-        set_from_codelines(code_lines);
+        set_from_codelines(code_lines, functions_names);
 }
 
 Function::~Function()

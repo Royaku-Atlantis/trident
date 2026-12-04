@@ -22,14 +22,14 @@
 
 Index get_word(const String & input_string, Index starthere, String & word);
 
-Value string_to_value(const String & input_string);
+Value string_to_value(const String & input_string, Array<String> & variable_names);
 
 Value cmd_input_to_value(const String & cmd_input);
 
 //string cmd_firsttoken -> get command type
-CommandType cmdtext_get_cmdtype(String cmd_firsttoken);
+CommandType cmdtext_get_cmdtype(const String & cmd_firsttoken, const Array<String> & functions_names);
 
 //String code_line, (variable map, not yet though) -> Command
-Command create_command(const String & code_line, Index PC, Map<String, Index> balises);
+Command create_command(const String & code_line, Index PC, Map<String, Index> balises, Array<String> & variable_names, const Array<String> & functions_names);
 
 

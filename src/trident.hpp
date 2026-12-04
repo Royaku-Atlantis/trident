@@ -53,10 +53,10 @@ enum OperatorType : unsigned char
 };
 
 enum CommandType : char {
-        CMD_EMPTY, 
+        CMD_EMPTY, CMD_INIT,
         CMD_PRINT, CMD_SAY, 
         CMD_SET, CMD_INPUT, CMD_SETIFUNDEF, CMD_UNREF,
-        CMD_JUMP, CMD_JUMPIF,
+        CMD_JUMP, CMD_JUMPIF, CMD_JUMPUNLESS,
         CMD_CALL, CMD_EXIT, CMD_RETURN,
 CMD_NUMBEROFCOMMANDS
 };
