@@ -66,7 +66,7 @@ Function::Function(String file_path, const Array<String> & functions_names)
 
 Function::~Function()
 {
-        say("Function is being destroyed");
+        //say("Function is being destroyed");
 }
 
 //functions to get informations of the function

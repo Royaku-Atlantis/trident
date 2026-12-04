@@ -15,6 +15,8 @@
 #define Array	std::vector //wish i could change push_back() to append(), idk if its possible
 #define String	std::string 
 #define Map	std::map
+#define PI 3.14159265358979323846264 
+#define ToRadians PI / 180.0
 
 #define Index       unsigned int
 #define IndexNval   ~(unsigned int)0 //max value of uint, 0b111...11
@@ -83,6 +85,21 @@ unsigned int stoi2(std::string text_to_convert, int default_value);
 //from a list of string, get all strings with a newline inbetween
 String to_string(const Array<String> & file_text);
 
+template <typename T>
+String array_to_string(const Array<T> & array)
+{
+	if (array.empty()) return "{}";
+
+	String printable = "{";
+	for (T element : array)
+		printable += std::to_string(element) + ", ";
+
+	//replace the last ", " with '}'
+	printable.pop_back();
+	printable[printable.length()-1] = '}';
+	
+	return printable;
+}
 
   /* ---------------- */
  /* Functions Random */

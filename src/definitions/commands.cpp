@@ -274,6 +274,7 @@ Index run_jumpif(const ArgumentExecuter & arguments, Index PC, bool unless)
         if (unless) do_jump = !do_jump;
         
         int jump_value = arguments.get_val(1).get_asnumber();
+        if (unless) do_jump = !do_jump;
 
         if (jump_value==0)
         {

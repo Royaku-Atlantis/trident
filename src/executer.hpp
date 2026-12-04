@@ -1,6 +1,9 @@
 #pragma once
 #include "trident.hpp"
 
+enum MODE_ANGLE : bool {MODE_ANGLE_RAD, MODE_ANGLE_DEG};
+enum MODE_UNDEF : char {MODE_UNDEF_WEAK, MODE_UNDEF_STRONG, MODE_UNDEF_ERROR};
+
 class Executer
 {
 private:
@@ -15,8 +18,7 @@ private:
   	//Scope array (dynamic)
 	Array<Value> global_variables;
 	Array<Index> callstack_var_start;
-
-	Value return_value;
+	Array<Value> returnstack_values;
 
 	Function * get_function(String func_name) const;
 	Function * get_function(Index func_idx) const;
@@ -26,6 +28,10 @@ public:
 	//append functions and funcnames
 	//will be switch to private, after the creation of constructor(folderpath)
 	void add_function(const String & func_name, const String & new_func_file_path, const Array<String> & functions_names);
+
+	//mods :
+	MODE_ANGLE mode_angle = MODE_ANGLE_DEG;
+	MODE_UNDEF mode_undef = MODE_UNDEF_WEAK;
 
     	/*// interactions with scope*/
 	//arg 0 is string = function call
@@ -37,7 +43,7 @@ public:
 	void set_var(int var_idx, Value var_value);
 	Value get_var_abs(Index var_idx) const;
 	void set_var_abs(Index var_idx, Value var_value);
-	Value get_return() const;
+	Value get_return();
 	void set_return(Value var_value);
 
 	Index get_var_offset();
