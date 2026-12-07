@@ -31,5 +31,6 @@ CommandType cmdtext_get_cmdtype(const String & cmd_firsttoken, const Array<Strin
 
 //String code_line, (variable map, not yet though) -> Command
 Command create_command(const String & code_line, Index PC, Map<String, Index> balises, Array<String> & variable_names, const Array<String> & functions_names);
-
+//subfunc
+void cmd_operators_flush(Array<OperatorType> & operator_stack, Command & newcmd, bool stop_at_parenthesis = false);
 

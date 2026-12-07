@@ -41,3 +41,80 @@ String commandtype_string(CommandType CmdType)
 				return "CMD["+std::to_string(CmdType)+"]:Forgotten in commandtype_string()";
 	}
 }
+
+int op_get_input_numb(OperatorType Op)
+{
+	switch (Op)
+	{
+		case OPb_NOT: case OPn_ABS: case OPv_REF: 
+		case OPn_SIN: case OPn_COS: case OPn_TAN: case OPn_ArcSIN: case OPn_ArcCOS: case OPn_ArcTAN:
+		case OPl_listCREATE: case OPl_listSIZE:
+			return 1;
+
+		case OPn_ADD: case OPn_SUB: case OPn_MUL: case OPn_DIV: case OPn_MOD: case OPn_POW:
+		case OPb_AND: case OPb_OR: case OPb_XOR:
+		case OPc_strictINF: case OPc_strictSUP: case OPc_equalINF: case OPc_equalSUP: case OPc_EQUAL: case OPc_roundEQUAL: case OPc_UNEQUAL:
+		case OPn_RAND: case OPl_listGET:
+		 case OPl_listfillCREATE:
+			return 2; 
+
+		case OPb_COND:
+			return 3;
+
+		case OPgk_VARCOUNT: case OPgk_RETURNED:
+		case OPl_listSTART: case OPl_listEND:
+			return OP_IS_OPERAND;
+
+		default: return 0;
+	}
+}
+
+int op_get_priority(OperatorType Op)
+{
+	switch (Op)
+	{
+		//zero argument operator
+		case OPtemp_parenthesis_open: case OPtemp_parenthesis_close: 
+		case OPl_listSTART: case OPl_listEND:
+		case OPgk_RETURNED: case OPgk_VARCOUNT:
+			return 11;
+
+		//single argument operator
+		case OPn_SIN: case OPn_COS: case OPn_TAN: case OPn_ArcSIN: case OPn_ArcCOS: case OPn_ArcTAN:
+		case OPn_ABS: case OPb_NOT:
+			return 10;
+
+		case OPv_REF: 
+		case OPl_listSIZE: case OPl_listGET:
+			return 9;
+
+		case OPn_POW:
+			return 8;
+
+		case OPn_MUL: case OPn_DIV: case OPn_MOD:
+			return 7;		
+
+		case OPn_ADD: case OPn_SUB:
+			return 6;
+
+		case OPc_strictINF: case OPc_strictSUP: case OPc_equalINF: case OPc_equalSUP:
+			return 5;
+		
+		case OPc_EQUAL: case OPc_roundEQUAL: case OPc_UNEQUAL:
+			return 4;
+
+		case OPb_AND:
+			return 3;
+		
+		case OPb_OR: case OPb_XOR:
+			return 2;
+		case OPn_RAND:
+		case OPb_COND:
+			return 1;
+
+		case OPl_listCREATE: case OPl_listfillCREATE:
+		case OP_EMPTY:
+		default:
+			return 0;   
+	}
+}

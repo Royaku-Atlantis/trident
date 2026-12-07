@@ -24,6 +24,6 @@ int main(int argc, char ** args)
         cout << vallist.string() << endl;
         vallist.val_list->push_back((String)"additional_data2");
         cout << vallist.string();*/
-
+        getch();
         return 0;
 }

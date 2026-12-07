@@ -615,7 +615,7 @@ Value value_sin(Value Val1){ //OPn_SIN
         {
                 case VALUE_NUMB:
                 //case VALUE_BOOL:
-                        return Value((double)sinh(angle));
+                        return Value((double)sin(angle));
                 default:
                         return Value();
         }
@@ -632,7 +632,7 @@ Value value_cos(Value Val1){ //OPn_COS
         {
                 case VALUE_NUMB:
                 //case VALUE_BOOL:
-                        return Value((double)cosh(angle));
+                        return Value((double)cos(angle));
                 default:
                         return Value();
         }
@@ -649,7 +649,7 @@ Value value_tan(Value Val1){
         {
                 case VALUE_NUMB:
                 //case VALUE_BOOL:
-                        return Value((double)tanh(angle));
+                        return Value((double)tan(angle));
                 default:
                         return Value();
         }
@@ -666,7 +666,7 @@ Value value_arcsin(Value Val1){//OPn_ArcSIN
         {
                 case VALUE_NUMB:
                 //case VALUE_BOOL:
-                        return Value((double)asinh(angle));
+                        return Value((double)asin(angle));
                 default:
                         return Value();
         }
@@ -683,7 +683,7 @@ Value value_arccos(Value Val1){//OPn_ArcCOS
         {
                 case VALUE_NUMB:
                 //case VALUE_BOOL:
-                        return Value((double)acosh(angle));
+                        return Value((double)acos(angle));
                 default:
                         return Value();
         }
@@ -700,7 +700,7 @@ Value value_arctan(Value Val1){//OPn_ArcTAN
         {
                 case VALUE_NUMB:
                 //case VALUE_BOOL:
-                        return Value((double)atanh(angle));
+                        return Value((double)atan(angle));
                 default:
                         return Value();
         }
@@ -823,6 +823,9 @@ String get_OperatorString(OperatorType c_operator)
                 case OPl_listSIZE :        return "(1)LIST_SIZE";
                 case OPgk_RETURNED :    return "(0)RETVAL";
                 case OPgk_VARCOUNT :    return "(0)VARCOUNT";
+
+                case OPtemp_parenthesis_open :    return "'('";
+                case OPtemp_parenthesis_close :    return "')'";
                 default :               return (c_operator>=OP_COUNT)? "INVALID" : "Op index undef in 'get_OperatorString()'";
         }
 } 

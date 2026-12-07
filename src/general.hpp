@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 #include <cmath>
+#include <conio.h>
 #include <fstream>
 #include <map>
 

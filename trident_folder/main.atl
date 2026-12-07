@@ -1,1 +1,1 @@
-_print "test" "mytext" 67
+_print "my text one" 5 + 3 67

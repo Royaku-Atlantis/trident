@@ -99,10 +99,8 @@ CommandType cmdtext_get_cmdtype(String & cmd_firsttoken, const Array<String> & f
 	{
 		//if the command token is the name of a function, then it's the call command
 		//and the cmd_firsttoken is actually the name of the function
-		say("compare cmd:'" << cmd_name << "' and '"<< funcname <<"'");
 		if (cmd_name == funcname)
 		{
-			say("Create Call of function '" << funcname << "'");
 			cmd_firsttoken = cmd_name; //get command data
 			return CMD_CALL;
 		}
@@ -184,12 +182,12 @@ Value string_to_value(const String & input_string, Array<String> & variable_name
 	TEST_STR("==",	OPc_EQUAL	);
 	TEST_STR("~=",	OPc_roundEQUAL	);
 	TEST_STR("!=",	OPc_UNEQUAL	);
-	TEST_STR("sin",	OPn_COS		);
+	TEST_STR("sin",	OPn_SIN		);
 	TEST_STR("cos",	OPn_COS		);
-	TEST_STR("tan",	OPn_COS		);
-	TEST_STR("arcsin", OPn_COS	);
-	TEST_STR("arccos", OPn_COS	);
-	TEST_STR("arctan", OPn_COS	);
+	TEST_STR("tan",	OPn_TAN		);
+	TEST_STR("arcsin", OPn_ArcSIN	);
+	TEST_STR("arccos", OPn_ArcCOS	);
+	TEST_STR("arctan", OPn_ArcTAN	);
 	TEST_STR("rand",OPn_RAND	);
 	TEST_STR("abs",	OPn_ABS		);
 
@@ -200,6 +198,8 @@ Value string_to_value(const String & input_string, Array<String> & variable_name
 	TEST_STR("filledlist",OPl_listfillCREATE);
 	TEST_STR("[", OPl_listSTART		);
 	TEST_STR("]", OPl_listEND		);
+	TEST_STR("(", OPtemp_parenthesis_open	);
+	TEST_STR(")", OPtemp_parenthesis_close	);
 
 	//keyword global var 
 	TEST_STR("retval", OPgk_RETURNED);
@@ -240,6 +240,21 @@ Value cmd_input_to_value(const String & input)
 }
 
 // String code_line -> command object
+void cmd_operators_flush(Array<OperatorType> & operator_stack, Command & newcmd, bool stop_at_parenthesis)
+{
+	while (operator_stack.size() > 0)
+	{
+		newcmd.append_expression(operator_stack.back());
+		operator_stack.pop_back();
+
+		if (stop_at_parenthesis and operator_stack.back()==OPtemp_parenthesis_open)
+		{
+			operator_stack.pop_back();
+			break;
+		}
+	}
+}
+
 Command create_command(const String & code_line, Index PC, Map<String, Index> balises, Array<String> & variable_names, const Array<String> & functions_names)
 {
 	//get the command type
@@ -252,10 +267,7 @@ Command create_command(const String & code_line, Index PC, Map<String, Index> ba
 
 	//when it's a function call, by directly writing the func name
 	// 'funcname <args>' => 'call "funcname" <args>'
-	if (commandname!="")
-	{
-		newcmd.append_expression(commandname);
-	}
+	if (commandname!="") newcmd.append_expression(commandname);
 
 	//define the command arguments
 	String str_value;
@@ -279,15 +291,75 @@ Command create_command(const String & code_line, Index PC, Map<String, Index> ba
 		}
 	}
 
-	//loop through the "words" of the code line
+	/*/loop through the "words" of the code line
 	while (str_value != "")
 	{
 		Value newval = string_to_value(str_value, variable_names);
 		newcmd.append_expression(newval);
 		next_word = get_word(code_line, next_word, str_value);
 	}
+	/*///loop through the "words" of the code line
+	Array<OperatorType> operator_stack;
+	bool last_was_operand = false;
+	while (str_value != "")
+	{
+		Value newval = string_to_value(str_value, variable_names);
+
+		bool put_in_the_cmd = true;
+		//if its an operator, put it on the opstack, unless its a self expression operator
+		if (newval.val_type == VALUE_OPERATOR)
+			put_in_the_cmd = (op_get_input_numb(newval.val_operator)==OP_IS_OPERAND);
+		
+		if (put_in_the_cmd)
+		{
+			//if two operands à la suite, then we just ended an expression
+			//and going into the next, so we empty the operator_stack
+			if (last_was_operand)
+				cmd_operators_flush(operator_stack, newcmd);
+			
+			newcmd.append_expression(newval);
+
+			last_was_operand = true;
+		}
+		else {//Operator stack
+			last_was_operand = false;
+			//case first operator
+			if (operator_stack.size() == 0){
+				operator_stack.push_back(newval.val_operator);
+			}
+			//case ')'
+			else if (newval.val_operator == OPtemp_parenthesis_close)
+			{
+				cmd_operators_flush(operator_stack, newcmd, true);
+				last_was_operand = true;
+			}
+			else
+			{
+				OperatorType op_incoming = newval.val_operator;
+				OperatorType op_last = operator_stack.back();
+
+				//flush all operator that have a higher priority than the incoming operator 
+				while (op_get_priority(op_incoming) < op_get_priority(op_last) and op_last!=OPtemp_parenthesis_open)
+				{
+					newcmd.append_expression(operator_stack.back());
+					operator_stack.pop_back();
+
+					if (operator_stack.size()==0) break;
+					else op_last = operator_stack.back();
+				}
+				operator_stack.push_back(newval.val_operator);
+			}
+			
+		}
+
+		next_word = get_word(code_line, next_word, str_value);
+	}
+	//put all operators
+	cmd_operators_flush(operator_stack, newcmd);
+	//*/
 
 	//return the newly created command
+	//newcmd.debug_display_command();
 	return newcmd;
 }
 

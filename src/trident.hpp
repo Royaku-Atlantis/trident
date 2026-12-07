@@ -50,6 +50,7 @@ enum OperatorType : unsigned char
         //global variable/function/key word
         OPgk_RETURNED, OPgk_VARCOUNT,
 
+        OPtemp_parenthesis_open, OPtemp_parenthesis_close,
         OP_COUNT
 };
 
@@ -65,6 +66,10 @@ CMD_NUMBEROFCOMMANDS
 
 String valuetype_string(ValueType);
 String commandtype_string(CommandType);
+
+#define OP_IS_OPERAND -1
+int op_get_input_numb(OperatorType);
+int op_get_priority(OperatorType); //0 low priority
 
 // declaration of everything
 #include "values.hpp"
