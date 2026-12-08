@@ -242,16 +242,16 @@ Value cmd_input_to_value(const String & input)
 // String code_line -> command object
 void cmd_operators_flush(Array<OperatorType> & operator_stack, Command & newcmd, bool stop_at_parenthesis)
 {
-	while (operator_stack.size() > 0)
+	while (!operator_stack.empty())
 	{
-		newcmd.append_expression(operator_stack.back());
-		operator_stack.pop_back();
-
 		if (stop_at_parenthesis and operator_stack.back()==OPtemp_parenthesis_open)
 		{
 			operator_stack.pop_back();
 			break;
 		}
+
+		newcmd.append_expression(operator_stack.back());
+		operator_stack.pop_back();		 
 	}
 }
 
@@ -308,14 +308,43 @@ Command create_command(const String & code_line, Index PC, Map<String, Index> ba
 		bool put_in_the_cmd = true;
 		//if its an operator, put it on the opstack, unless its a self expression operator
 		if (newval.val_type == VALUE_OPERATOR)
-			put_in_the_cmd = (op_get_input_numb(newval.val_operator)==OP_IS_OPERAND);
+		{
+			int op_input_count = op_get_input_numb(newval.val_operator);
+			put_in_the_cmd = (op_input_count==OP_IS_OPERAND);
+
+			if (op_input_count==1 and last_was_operand)
+			{
+				//say("Operand + op(1)");
+				cmd_operators_flush(operator_stack, newcmd, true);
+				put_in_the_cmd = false;
+			}
+			else
+			//check illegal state : ..op(1) op(2)... like "... sin + ..."
+			if (op_input_count>1 and not operator_stack.empty())
+			{
+				if (op_get_input_numb(operator_stack.back())==1)
+				error(	"Error : Operator taking one arg (" << 
+					get_OperatorString(operator_stack.back()) << 
+					") was followed by Operator taking multiple args (" <<
+					get_OperatorString(newval.val_operator) << 
+				") the latter is therefor ignored");
+			
+				//next word
+				next_word = get_word(code_line, next_word, str_value);
+				continue;
+			}
+		}
 		
+		//say("put in cmd or opstack");
+
 		if (put_in_the_cmd)
 		{
 			//if two operands à la suite, then we just ended an expression
 			//and going into the next, so we empty the operator_stack
-			if (last_was_operand)
-				cmd_operators_flush(operator_stack, newcmd);
+			if (last_was_operand){
+				//say("Operand Operand")
+				cmd_operators_flush(operator_stack, newcmd, false);
+			}
 			
 			newcmd.append_expression(newval);
 
@@ -330,6 +359,7 @@ Command create_command(const String & code_line, Index PC, Map<String, Index> ba
 			//case ')'
 			else if (newval.val_operator == OPtemp_parenthesis_close)
 			{
+				//say("end parenthesis")
 				cmd_operators_flush(operator_stack, newcmd, true);
 				last_was_operand = true;
 			}
@@ -338,7 +368,8 @@ Command create_command(const String & code_line, Index PC, Map<String, Index> ba
 				OperatorType op_incoming = newval.val_operator;
 				OperatorType op_last = operator_stack.back();
 
-				//flush all operator that have a higher priority than the incoming operator 
+				//flush all operator that have a higher priority than the incoming operator
+				//say("Priority flush")
 				while (op_get_priority(op_incoming) < op_get_priority(op_last) and op_last!=OPtemp_parenthesis_open)
 				{
 					newcmd.append_expression(operator_stack.back());
@@ -355,11 +386,11 @@ Command create_command(const String & code_line, Index PC, Map<String, Index> ba
 		next_word = get_word(code_line, next_word, str_value);
 	}
 	//put all operators
-	cmd_operators_flush(operator_stack, newcmd);
+	cmd_operators_flush(operator_stack, newcmd, false);
 	//*/
 
 	//return the newly created command
-	//newcmd.debug_display_command();
+	newcmd.debug_display_command();
 	return newcmd;
 }
 

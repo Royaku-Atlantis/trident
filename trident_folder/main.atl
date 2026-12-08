@@ -1,1 +1,6 @@
-_print "my text one" 5 + 3 67
+say "Hello world!"
+say sin 90 cos 180
+say sin ( 90 ) cos ( 180 )
+say sin cos tan 270
+say sin ( cos ( tan ( 270 ) ) )
+say sin cos tan 270 sin 90 cos 180
