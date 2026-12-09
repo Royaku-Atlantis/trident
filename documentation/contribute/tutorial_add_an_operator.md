@@ -7,6 +7,7 @@
 - [Add the function](#-add-the-function)
 - [Add the operation execution](#-add-the-operation-execution)
 - [Let the parser know about it](#-let-the-parser-know-about-it)
+- [Set the Operator priority](#operator-priority-and-input-count)
 - String get_OperatorString(OperatorType c_operator)
 ---
 step 1:
@@ -73,6 +74,16 @@ For exemple:
 ```
 TEST_STR("cos", OPn_COS  );
 ```  
+---
+step 5
+---
+# __**Operator priority and input count**__
+The parser needs the operator priority and input number, to properly convert regular infix expression to postfix.  
+In the file ``src/definitions/trident.cpp``  
+Add your operator in the switch statement of
+``op_get_priority()`` and ``op_get_input_numb()``
+
+
 ---
 finished:
 --- 
