@@ -76,6 +76,7 @@ int op_get_priority(OperatorType); //0 low priority
 #include "expressions.hpp"
 #include "arguments.hpp"
 #include "commands.hpp"
+#include "preparser.hpp"
 #include "parser.hpp"
 #include "functions.hpp"
 #include "executer.hpp"

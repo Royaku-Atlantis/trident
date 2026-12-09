@@ -206,11 +206,11 @@ Value string_to_value(const String & input_string, Array<String> & variable_name
 	TEST_STR("varcount", OPgk_VARCOUNT);
 	
 	//check for custom found variable name
-	for (int i=0; i < variable_names.size(); i++)
+	repeat(variable_names.size())
 	{
-		if (input_string == variable_names[i])
+		if (input_string == variable_names[iterator])
 		{
-			return Value((int)i, false); // variable index i
+			return Value((int)iterator, false); // variable index i
 		}
 	}
 	//a newfound variable name

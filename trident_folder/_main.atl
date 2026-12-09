@@ -1,9 +1,0 @@
-say "compter jusqu'à : "
-input nombre_de_comptage
-
-set index 0
-jumpif index >= nombre_de_comptage    3
-	test "coicoubaka = " index
-	set index  index + 1
-	jump -3
-say "end of truc"

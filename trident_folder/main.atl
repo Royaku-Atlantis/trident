@@ -1,6 +1,8 @@
-say "Hello world!"
-say sin 90 cos 180
-say sin ( 90 ) cos ( 180 )
-say sin cos tan 270
-say sin ( cos ( tan ( 270 ) ) )
-say sin cos tan 270 sin 90 cos 180
+say "A"
+	### Mon bloc de commenaire ###
+    	Peut ressembler "###"
+	### à ça si je veux ###
+	say "B"
+say "C" ### Mon bloc de commenaire
+Peut ressembler
+ou ça si je veux ###

@@ -6,19 +6,14 @@ void Function::set_from_codelines(CodeLines func_code, const Array<String> & fun
 {
         Map<String, Index> balises;
 
+        //clean code
+        remove_comments(func_code);
+
+        say("start doing the code")
         //init code
         repeat (func_code.size())
         {
                 String & code_line = func_code[iterator];
-
-                trim(code_line);
-                //case of ignore code line
-                if (code_line=="" or code_line[0]=='#')
-                {
-                        func_code.erase(func_code.begin() + iterator);
-                        iterator --;
-                        continue;
-                }
 
                 //is valid command, check for Balise
                 String command_name;
@@ -39,7 +34,9 @@ void Function::set_from_codelines(CodeLines func_code, const Array<String> & fun
                 func_code.erase(func_code.begin() + iterator);
                 iterator --;
         }
+        say("end of the balise thing")
 
+        say("setting the commands")
         //set fonction
 	Array<String> variable_names;
         repeat (func_code.size())
@@ -48,6 +45,7 @@ void Function::set_from_codelines(CodeLines func_code, const Array<String> & fun
                 code.push_back(create_command(code_line, iterator, balises, variable_names, functions_names));
         }
         code_size = func_code.size();
+        say("end og setting the commands")
 }
 
 //construct from array of string, aka CodeLines

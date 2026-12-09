@@ -314,7 +314,9 @@ void executer_init_functions(Executer & exe, String folder_name)
 	Array<String> functions_names;
 
 	//aquire all functions name
-	for (const auto & entry : std::filesystem::directory_iterator(folder_name+"/functions")) 
+	String function_path = folder_name+"/functions";
+	if (std::filesystem::exists(function_path))
+	for (const auto & entry : std::filesystem::directory_iterator(function_path)) 
         {
 		String function_file_path = entry.path().string();
 
@@ -334,8 +336,8 @@ void executer_init_functions(Executer & exe, String folder_name)
 	exe.add_function("main", folder_name+"/main.atl", functions_names);
 
         //create all functions
-	for (int i=0; i<functions_filepaths.size(); i++)
+	repeat (functions_filepaths.size())
 	{
-                exe.add_function(functions_names[i], functions_filepaths[i], functions_names);
+                exe.add_function(functions_names[iterator], functions_filepaths[iterator], functions_names);
         }
 }
