@@ -37,18 +37,16 @@ int find_nonstring_substr_in_command(const String & text_line, const String & su
 
 void remove_comments(CodeLines & func_code)
 {
-	#define delete_line() {say("remove line -\"" YELLOW << func_code[iterator] << RESET "\"-"); func_code.erase(func_code.begin() + iterator); iterator --; continue;}
+	#define delete_line() {func_code.erase(func_code.begin() + iterator); iterator --; continue;}
 
 	bool in_big_comment = false;
 
 	repeat (func_code.size())
         {
                 String & code_line = func_code[iterator];
-		say("check func_code["<<iterator<<"] = '"YELLOW<<func_code[iterator]<<RESET"'");
 		
 		//big comments
 		int bigcomment = find_nonstring_substr_in_command(code_line, BIGCOM_STR);
-		say("got bigcomment at : " << bigcomment);
 		if (bigcomment!=-1)
 		{
 			in_big_comment = !in_big_comment;
@@ -75,4 +73,10 @@ void remove_comments(CodeLines & func_code)
 void preparser_command_add_spaces(String & code_line)
 {
 	//TODO add spaces between things
+}
+
+
+void code_set_affectation(CodeLines & func_code)
+{
+
 }

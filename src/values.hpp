@@ -103,3 +103,4 @@ Value value_arctan(Value Val1);
 //OPn_SIN, OPn_COS, OPn_TAN, OPn_ArcSIN, OPn_ArcCOS, OPn_ArcTAN,
 
 String value_array_to_string(const Array<Value> & array);
+String operator_array_to_string(const Array<OperatorType> & array);

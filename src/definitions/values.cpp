@@ -856,12 +856,23 @@ Value::operator String() const
 std::ostream& operator<<(std::ostream& out, const Value & thisval)
 {
         out << get_value_color(thisval.val_type);
-        if (thisval.val_type==VALUE_VARIABLE)
-                out << "var[" << thisval.val_variable << "]=";
-        else if (thisval.val_type==VALUE_VAREFERENCE)
-                out << "ref[" << thisval.val_variable << "]=";
 
-        out << thisval.string() << "\033[0m" ;
+        //variable display
+        if (thisval.val_type==VALUE_VARIABLE or thisval.val_type==VALUE_VAREFERENCE)
+        {
+                bool is_undefined = global_executer_acessor->get_var(thisval.val_variable).val_type == VALUE_UNDEF;
+                if (thisval.val_type==VALUE_VARIABLE)
+                        out << "var[" << thisval.val_variable;
+                else if (thisval.val_type==VALUE_VAREFERENCE)
+                        out << "ref[" << thisval.val_variable;
+
+                //add the ending
+                if (is_undefined)       out << "]";
+                else                    out << "]=" << thisval.string() << "\033[0m" ;
+        }
+        else   
+                out << thisval.string() << "\033[0m" ;
+        
         return out;
 }
 
@@ -920,6 +931,21 @@ String value_array_to_string(const Array<Value> & array)
 	String printable = "{";
 	for (Value element : array)
 		printable += element.string() + ", ";
+
+	//replace the last ", " with '}'
+	printable.pop_back();
+	printable[printable.length()-1] = '}';
+	
+	return printable;
+}
+
+String operator_array_to_string(const Array<OperatorType> & array)
+{
+	if (array.empty()) return "{}";
+
+	String printable = "{";
+	for (OperatorType element : array)
+		printable += get_OperatorString(element) + ", ";
 
 	//replace the last ", " with '}'
 	printable.pop_back();

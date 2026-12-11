@@ -1,8 +1,5 @@
-say "A"
-	### Mon bloc de commenaire ###
-    	Peut ressembler "###"
-	### à ça si je veux ###
-	say "B"
-say "C" ### Mon bloc de commenaire
-Peut ressembler
-ou ça si je veux ###
+set maliste [ 0 + 0   1 - 2 / 4  [ 0 [ 6 7 ] ]  2 * "test" 3 7 ]
+set autre [ -1 2 3 ]
+
+say maliste
+say maliste . [ autre . [ 1 ] 1 0 ]

@@ -39,6 +39,14 @@ Command::Command (CommandType cmdtype, ExpressionElement * expression)
 
 void Command::append_expression(const Value & newval)
 {
+        //illegal operator
+        if (newval.val_type == VALUE_OPERATOR)
+        switch (newval.val_operator)
+        {case OPtemp_parenthesis_open: case OPtemp_parenthesis_close:
+                error("Error temp operator added to the expression (Royaku's mistake)" << get_OperatorString(newval.val_operator));
+                throw -67;
+        }
+        
         //when the command have no expression initialised yet
         if (first_exprelement==nullptr)
         {

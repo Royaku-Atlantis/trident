@@ -5,7 +5,6 @@
 /*
  - clean_code_lines
 	O Delete comments and big comments
-	X Delete Precise comments 
 	X spaces everywere it needs to
 	O Trim - Delete comment
 	
@@ -34,3 +33,5 @@ int find_nonstring_substr_in_command(const String & comment, const String & subs
 #define COM_STR "#"
 #define BIGCOM_STR "###"
 void remove_comments(CodeLines & func_code);
+
+void code_set_affectation(CodeLines & func_code);

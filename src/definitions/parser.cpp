@@ -240,13 +240,12 @@ Value cmd_input_to_value(const String & input)
 }
 
 // String code_line -> command object
-void cmd_operators_flush(Array<OperatorType> & operator_stack, Command & newcmd, bool stop_at_parenthesis)
+void cmd_operators_flush(Array<OperatorType> & operator_stack, Command & newcmd, bool remove_parenthesis)
 {
 	while (!operator_stack.empty())
 	{
-		if (stop_at_parenthesis and operator_stack.back()==OPtemp_parenthesis_open)
-		{
-			operator_stack.pop_back();
+		if (operator_stack.back()==OPtemp_parenthesis_open){
+			if (remove_parenthesis) operator_stack.pop_back();
 			break;
 		}
 
@@ -305,24 +304,32 @@ Command create_command(const String & code_line, Index PC, Map<String, Index> ba
 	{
 		Value newval = string_to_value(str_value, variable_names);
 
+		bool is_list_start = (newval.val_operator == OPl_listSTART);
+		bool is_list_end = (newval.val_operator == OPl_listEND);
 		bool put_in_the_cmd = true;
 		//if its an operator, put it on the opstack, unless its a self expression operator
 		if (newval.val_type == VALUE_OPERATOR)
 		{
+			if (is_list_start)	
+				newval.val_operator = OPtemp_parenthesis_open;
+			else if (is_list_end)
+				newval.val_operator = OPtemp_parenthesis_close;
+
 			int op_input_count = op_get_input_numb(newval.val_operator);
 			put_in_the_cmd = (op_input_count==OP_IS_OPERAND);
 
+			//case (...operands) op(onearg) => next expression incoming
 			if (op_input_count==1 and last_was_operand)
 			{
-				//say("Operand + op(1)");
-				cmd_operators_flush(operator_stack, newcmd, true);
+				say("flush because ...) , op1(...")
+				cmd_operators_flush(operator_stack, newcmd);
 				put_in_the_cmd = false;
 			}
 			else
 			//check illegal state : ..op(1) op(2)... like "... sin + ..."
 			if (op_input_count>1 and not operator_stack.empty())
+			if (op_get_input_numb(operator_stack.back())==1)
 			{
-				if (op_get_input_numb(operator_stack.back())==1)
 				error(	"Error : Operator taking one arg (" << 
 					get_OperatorString(operator_stack.back()) << 
 					") was followed by Operator taking multiple args (" <<
@@ -335,36 +342,35 @@ Command create_command(const String & code_line, Index PC, Map<String, Index> ba
 			}
 		}
 		
-		//say("put in cmd or opstack");
-
 		if (put_in_the_cmd)
 		{
 			//if two operands à la suite, then we just ended an expression
 			//and going into the next, so we empty the operator_stack
 			if (last_was_operand){
 				//say("Operand Operand")
-				cmd_operators_flush(operator_stack, newcmd, false);
+				cmd_operators_flush(operator_stack, newcmd);
 			}
 			
-			newcmd.append_expression(newval);
-
-			last_was_operand = true;
+			newcmd.append_expression(newval);			
+			last_was_operand = true;// !is_list_start and !is_list_end;
 		}
 		else {//Operator stack
-			last_was_operand = false;
 			//case first operator
-			if (operator_stack.size() == 0){
+			if (operator_stack.size() == 0 and newval.val_operator !=OPtemp_parenthesis_close){
 				operator_stack.push_back(newval.val_operator);
+				last_was_operand = false;
+			}
+			//case '...operand (...'
+			else if (newval.val_operator == OPtemp_parenthesis_open and last_was_operand){
+				cmd_operators_flush(operator_stack, newcmd);
+				last_was_operand = true;
 			}
 			//case ')'
-			else if (newval.val_operator == OPtemp_parenthesis_close)
-			{
-				//say("end parenthesis")
+			else if (newval.val_operator == OPtemp_parenthesis_close){
 				cmd_operators_flush(operator_stack, newcmd, true);
 				last_was_operand = true;
 			}
-			else
-			{
+			else{
 				OperatorType op_incoming = newval.val_operator;
 				OperatorType op_last = operator_stack.back();
 
@@ -379,13 +385,20 @@ Command create_command(const String & code_line, Index PC, Map<String, Index> ba
 					else op_last = operator_stack.back();
 				}
 				operator_stack.push_back(newval.val_operator);
+
+				last_was_operand = false;
 			}
-			
 		}
+
+		if (is_list_start)
+			newcmd.append_expression(OPl_listSTART);
+		else if (is_list_end)
+			newcmd.append_expression(OPl_listEND);
 
 		next_word = get_word(code_line, next_word, str_value);
 	}
 	//put all operators
+	say("Last and Final Flush");
 	cmd_operators_flush(operator_stack, newcmd, false);
 	//*/
 
